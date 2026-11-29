@@ -163,41 +163,41 @@
       "last_modified": "2026-11-21T08:18:15Z",
       "resolved": "github:NixOS/nixpkgs/93a9ed0a866099a230ed5146a5bb7d16fd5c9b14?lastModified=1795249095&narHash=sha256-8JDgyVvWUZg5m9hNlL8Ge9aT647ng3Ukc8NPMiKNTPQ%3D"
     },
-    "google-cloud-sdk@593.0.0": {
-      "last_modified": "2026-11-12T14:50:34Z",
-      "resolved": "github:NixOS/nixpkgs/2074cc672349f14240fb7ea90d509e0b643e9dd4#google-cloud-sdk",
+    "google-cloud-sdk@594.0.0": {
+      "last_modified": "2026-11-28T20:25:06Z",
+      "resolved": "github:NixOS/nixpkgs/9de57ddbd4f8f6001f08020a2db0187e2e499888#google-cloud-sdk",
       "source": "devbox-search",
-      "version": "593.0.0",
+      "version": "594.0.0",
       "systems": {
         "aarch64-darwin": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/zgmn2fsnv44w32rmnp0psydbk386njm3-google-cloud-sdk-593.0.0",
+              "path": "/nix/store/ds440wvd641gvx6mah443lx330nrsncn-google-cloud-sdk-594.0.0",
               "default": true
             }
           ],
-          "store_path": "/nix/store/zgmn2fsnv44w32rmnp0psydbk386njm3-google-cloud-sdk-593.0.0"
+          "store_path": "/nix/store/ds440wvd641gvx6mah443lx330nrsncn-google-cloud-sdk-594.0.0"
         },
         "aarch64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/zjx3gwi0sahkyzrl71yafbsa4l4hacba-google-cloud-sdk-593.0.0",
+              "path": "/nix/store/m1f3r1jysg8qsaiwlsadgclrhi06sx8r-google-cloud-sdk-594.0.0",
               "default": true
             }
           ],
-          "store_path": "/nix/store/zjx3gwi0sahkyzrl71yafbsa4l4hacba-google-cloud-sdk-593.0.0"
+          "store_path": "/nix/store/m1f3r1jysg8qsaiwlsadgclrhi06sx8r-google-cloud-sdk-594.0.0"
         },
         "x86_64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/pps4nj56gk816i4rgqzdkkf6ns9lcliy-google-cloud-sdk-593.0.0",
+              "path": "/nix/store/mycc0j6s41wbky20fi0l4hzc5c8y129g-google-cloud-sdk-594.0.0",
               "default": true
             }
           ],
-          "store_path": "/nix/store/pps4nj56gk816i4rgqzdkkf6ns9lcliy-google-cloud-sdk-593.0.0"
+          "store_path": "/nix/store/mycc0j6s41wbky20fi0l4hzc5c8y129g-google-cloud-sdk-594.0.0"
         }
       }
     },
