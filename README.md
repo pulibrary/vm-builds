@@ -580,7 +580,6 @@ ops_github_keys:
   # ... additional ops staff
 
 library_github_keys:
-  - https://github.com/escowles.keys
   - https://github.com/hackartisan.keys
   # ... additional library staff
 ```
