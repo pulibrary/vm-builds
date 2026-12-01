@@ -8,6 +8,11 @@ users_manage_login_defs: true
 pulsys_uid: 1050
 pulsys_gid: 1050
 
+# GitHub sometimes answers a burst of .keys requests with a spurious 404, so
+# each list is retried before the build gives up on it.
+users_github_keys_retries: 5
+users_github_keys_retry_delay: 10
+
 pulsys_tower_key: >-
   ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP+lnexM16ZDOV113XlSHO2cgiGiO4bE3/IdFYkbv0RL
   pulsys@ansible-tower1.princeton.edu
