@@ -10,7 +10,7 @@ The role installs three security monitoring/management agents:
 2. **Rapid7 Insight Agent** - Vulnerability management and monitoring
 3. **Palo Alto Cortex XDR** - Endpoint detection and response (EDR)
 
-Each agent has its own systemd oneshot service that runs once during the first boot of a VM instance (triggered by `cloud-final.service`). After successful installation, a marker file is created to prevent re-installation.
+Each agent has its own systemd oneshot service that runs once during the first boot of a VM instance (pulled in by `multi-user.target`, after the network is online and before sshd starts). After successful installation, a marker file is created to prevent re-installation.
 
 ## How It Works
 
@@ -28,9 +28,9 @@ Each agent has its own systemd oneshot service that runs once during the first b
 - Configures firewall rules (UFW on Debian/Ubuntu, firewalld on RHEL/Rocky)
 - Installs and configures fail2ban
 
-### First Boot (Cloud-Init)
-1. Cloud-init populates `/etc/pul/security-tools.env` with secrets/URLs from user-data
-2. Systemd triggers `cloud-final.service`
+### First Boot
+1. `/etc/pul/security-tools.env` holds the secrets/URLs (baked in at build time, or written by cloud-init user-data)
+2. Once `network-online.target` is reached, systemd runs the installers in order: BigFix, then Rapid7, then Cortex XDR
 3. Each firstboot service runs its installation script:
    - Downloads agent packages from internal mirrors or external sources
    - Installs configuration files
@@ -38,6 +38,20 @@ Each agent has its own systemd oneshot service that runs once during the first b
    - Enables and starts the agent service
    - Creates marker file (e.g., `/var/lib/security-firstboot/bigfix.done`)
 4. Marker file prevents re-installation on subsequent boots
+
+### SSH waits for the installers
+
+`ssh.service` (`sshd.service` on Rocky) is ordered after all three installers,
+so SSH does not answer until they are done. Ansible runs aimed at a fresh VM
+therefore cannot collide with the installers' apt/dpkg runs. On Ubuntu the role
+switches sshd from socket activation (`ssh.socket`) to the plain service, since
+a socket listens from early boot and cannot wait.
+
+Each installer is limited to `security_firstboot_timeout` (default `5min`). If it
+runs over, systemd kills it, repairs dpkg if needed, and lets sshd start; the
+installer retries on the next boot. Worst case, SSH comes up about three
+timeouts after the network does. While an installer waits for another apt run
+it gives up after `security_firstboot_lock_timeout` seconds (default `120`).
 
 ## Required Environment Variables
 

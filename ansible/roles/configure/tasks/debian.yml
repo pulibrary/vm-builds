@@ -94,3 +94,13 @@
     create: true
     mode: "0644"
   when: ansible_distribution == 'Debian'
+
+# Make every apt-get on the deployed instance wait for a busy package manager
+# instead of failing on the dpkg lock during the first-boot package rush.
+- name: Make apt wait for the dpkg lock instead of failing.
+  ansible.builtin.copy:
+    src: 90-pul-apt-lock-timeout
+    dest: /etc/apt/apt.conf.d/90-pul-apt-lock-timeout
+    owner: root
+    group: root
+    mode: "0644"

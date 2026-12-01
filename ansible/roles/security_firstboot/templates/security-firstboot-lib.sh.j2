@@ -61,7 +61,44 @@ pul_rpm_key_import() {
   rpm --import "$key"
 }
 
+# apt-get's DPkg::Lock::Timeout only covers the dpkg locks. "apt-get update"
+# (lists lock), the archives lock and plain "dpkg --configure -a" fail at once
+# when another apt run holds them, which is how first boot ends up with
+# "Could not get lock /var/cache/apt/archives/lock ... Unable to lock directory
+# /var/lib/apt/lists/". Wait until nothing holds any of them.
+PUL_APT_LOCKS=(
+  /var/lib/dpkg/lock-frontend
+  /var/lib/dpkg/lock
+  /var/lib/apt/lists/lock
+  /var/cache/apt/archives/lock
+)
+
+pul_apt_busy() {
+  if command -v fuser >/dev/null 2>&1; then
+    fuser "${PUL_APT_LOCKS[@]}" >/dev/null 2>&1
+  else
+    pgrep -x 'apt|apt-get|dpkg|unattended-upgr' >/dev/null 2>&1
+  fi
+}
+
+pul_wait_for_apt() {
+  local waited=0
+  while pul_apt_busy; do
+    if [[ "$waited" -ge "$PUL_LOCK_TIMEOUT" ]]; then
+      echo "pul: apt still busy after ${PUL_LOCK_TIMEOUT}s; continuing anyway" >&2
+      return 1
+    fi
+    if [[ "$waited" -eq 0 ]]; then
+      echo "pul: waiting for another apt/dpkg run to finish…" >&2
+    fi
+    sleep 5
+    waited=$((waited + 5))
+  done
+  return 0
+}
+
 pul_apt() {
+  pul_wait_for_apt || true
   DEBIAN_FRONTEND=noninteractive apt-get \
     -o DPkg::Lock::Timeout="$PUL_LOCK_TIMEOUT" \
     -o Dpkg::Options::=--force-confdef \
@@ -75,9 +112,15 @@ pul_deb_install() {
   local deb="$1" pkg=""
 
   # Heal a previous interrupted install; otherwise every apt call refuses to run.
+  pul_wait_for_apt || true
   dpkg --configure -a || true
 
-  pul_apt -y update || true
+  # Another run can still grab the lists lock between our check and update.
+  local attempt
+  for attempt in 1 2 3; do
+    pul_apt -y update && break
+    sleep $((attempt * 10))
+  done
   if pul_apt -y install "$deb"; then
     return 0
   fi
