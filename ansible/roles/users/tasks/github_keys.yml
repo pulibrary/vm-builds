@@ -1,0 +1,36 @@
+---
+# The pulsys authorized_keys file is built from ~30 github.com/<user>.keys
+# lists. GitHub intermittently answers a run of back-to-back unauthenticated
+# requests with 404 for accounts that exist, and the url lookup the template
+# used to call fails the build on the first one. Download each list here, on
+# the controller as the lookup did, retrying a few times. A list that still
+# fails after every retry fails the build: an image that silently drops
+# someone's access is worse than a rebuild.
+- name: Download pulsys authorized keys from GitHub (with retries)
+  ansible.builtin.uri:
+    url: "{{ item }}"
+    return_content: true
+    timeout: 30
+  loop: >-
+    {{ (ops_github_keys | default([]))
+       + (library_github_keys | default([]))
+       + (cdh_rse_github_keys | default([])) }}
+  register: users_github_keys_fetch
+  until: users_github_keys_fetch.status == 200
+  retries: "{{ users_github_keys_retries }}"
+  delay: "{{ users_github_keys_retry_delay }}"
+  delegate_to: localhost
+  become: false
+  run_once: true
+  check_mode: false
+  changed_when: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  tags: ['pulsys']
+
+- name: Index the downloaded keys by URL
+  ansible.builtin.set_fact:
+    users_github_keys_content: >-
+      {{ users_github_keys_fetch.results
+         | items2dict(key_name='item', value_name='content') }}
+  tags: ['pulsys']

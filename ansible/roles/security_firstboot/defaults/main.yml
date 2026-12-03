@@ -2,6 +2,13 @@
 # Only prepares first-boot installers; does NOT install during image build
 prepare_security_firstboot: true
 
+# sshd waits for the first-boot installers, so these bound how long a new VM
+# can go without SSH: up to this long per installer (three run in sequence),
+# after which the installer is killed, sshd starts and it retries next boot.
+security_firstboot_timeout: 5min
+# Seconds an installer waits for another apt/dpkg run to release its locks.
+security_firstboot_lock_timeout: 120
+
 # Where the first-boot scripts read secrets/params (written by cloud-init)
 security_env_file: /etc/pul/security-tools.env
 

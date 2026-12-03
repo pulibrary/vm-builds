@@ -53,72 +53,101 @@
       }
   tags: ["firstboot"]
 
-# All three installers fetch and install packages, so they must not run at the
-# same time as each other or as cloud-init's own package work: concurrent
-# apt/dpkg runs abort on the dpkg lock and can leave a half-installed package
-# that breaks every later upgrade. Chaining them after cloud-final keeps exactly
-# one package manager active at a time.
-- name: Install systemd units (oneshot; run once on first boot)
+# All three installers fetch and install packages, so they run one after the
+# other: concurrent apt/dpkg runs abort on the lock and can leave a half-installed
+# package that breaks every later upgrade.
+#
+# They also run before sshd starts. New VMs are configured by Ansible as soon as
+# SSH answers, and a playbook's apt tasks used to collide with the installers'
+# apt runs ("Could not get lock /var/cache/apt/archives/lock"). Holding sshd back
+# until the installers finish means apt is idle by the time anyone can log in.
+#
+# That ordering rules out the previous trigger: on Ubuntu cloud-final.service runs
+# after multi-user.target, which itself comes after ssh.service, so "after
+# cloud-final, before ssh" is a cycle. The installers hang off multi-user.target
+# instead, which also lets them run on images built without cloud-init.
+#
+# TimeoutStartSec bounds how long a slow or unreachable vendor can keep SSH
+# down; on timeout systemd kills the installer, sshd starts, and the installer
+# retries on the next boot. ExecStopPost repairs dpkg if the kill landed
+# mid-install, so the host's next apt run does not fail on an interrupted dpkg.
+- name: Install systemd units (oneshot; run once on first boot, before sshd)
   ansible.builtin.copy:
-    dest: "/etc/systemd/system/{{ item.name }}"
+    dest: "/etc/systemd/system/{{ item.name }}.service"
     mode: "0644"
-    content: "{{ item.content }}"
+    content: |
+      [Unit]
+      Description={{ item.description }}
+      Wants=network-online.target
+      After=network-online.target{{ (' ' ~ item.after) if item.after else '' }}
+      Before=ssh.service sshd.service
+      ConditionPathExists=!/var/lib/security-firstboot/{{ item.marker }}
+
+      [Service]
+      Type=oneshot
+      EnvironmentFile=-{{ security_env_file }}
+      Environment=PUL_LOCK_TIMEOUT={{ security_firstboot_lock_timeout }}
+      ExecStart=/usr/local/sbin/{{ item.name }}.sh
+      ExecStopPost=-/bin/sh -c '[ "$SERVICE_RESULT" = success ] || ! command -v dpkg >/dev/null || dpkg --configure -a'
+      TimeoutStartSec={{ security_firstboot_timeout }}
+      RemainAfterExit=yes
+
+      [Install]
+      WantedBy=multi-user.target
   loop:
-    - name: bigfix-firstboot.service
-      content: |
-        [Unit]
-        Description=BigFix first-boot installer
-        Wants=network-online.target
-        After=network-online.target cloud-final.service
-        ConditionPathExists=!/var/lib/security-firstboot/bigfix.done
-        PartOf=cloud-final.service
-
-        [Service]
-        Type=oneshot
-        EnvironmentFile=-{{ security_env_file }}
-        ExecStart=/usr/local/sbin/bigfix-firstboot.sh
-        RemainAfterExit=yes
-
-        [Install]
-        WantedBy=cloud-final.service
-    - name: rapid7-firstboot.service
-      content: |
-        [Unit]
-        Description=Rapid7 first-boot installer
-        Wants=network-online.target
-        After=network-online.target cloud-final.service bigfix-firstboot.service
-        ConditionPathExists=!/var/lib/security-firstboot/rapid7.done
-        PartOf=cloud-final.service
-
-        [Service]
-        Type=oneshot
-        EnvironmentFile=-{{ security_env_file }}
-        ExecStart=/usr/local/sbin/rapid7-firstboot.sh
-        RemainAfterExit=yes
-
-        [Install]
-        WantedBy=cloud-final.service
-    - name: cortex-xdr-firstboot.service
-      content: |
-        [Unit]
-        Description=Palo Alto Cortex XDR first-boot installer
-        Wants=network-online.target
-        After=network-online.target cloud-final.service rapid7-firstboot.service
-        ConditionPathExists=!/var/lib/security-firstboot/cortex-xdr.done
-        PartOf=cloud-final.service
-
-        [Service]
-        Type=oneshot
-        EnvironmentFile=-{{ security_env_file }}
-        ExecStart=/usr/local/sbin/cortex-xdr-firstboot.sh
-        RemainAfterExit=yes
-
-        [Install]
-        WantedBy=cloud-final.service
+    - name: bigfix-firstboot
+      description: BigFix first-boot installer
+      marker: bigfix.done
+      after: ""
+    - name: rapid7-firstboot
+      description: Rapid7 first-boot installer
+      marker: rapid7.done
+      after: bigfix-firstboot.service
+    - name: cortex-xdr-firstboot
+      description: Palo Alto Cortex XDR first-boot installer
+      marker: cortex-xdr.done
+      after: rapid7-firstboot.service
+  loop_control:
+    label: "{{ item.name }}.service"
   notify:
     - systemd-daemon-reload
     - enable-firstboot-services
   tags: ["firstboot"]
+
+# Ubuntu 22.10+ starts sshd through ssh.socket, which listens from early boot
+# (sockets.target) and cannot be ordered after the installers without a cycle.
+# Port 22 would accept connections that then hang until the installers finish,
+# which Ansible reports as a timeout. Plain ssh.service only opens the port once
+# it is actually ready. Only enablement changes here: stopping the socket now
+# would cut the SSH connection this build is running over.
+- name: Start sshd as a plain service so it can wait for the installers (Debian/Ubuntu)
+  when: ansible_os_family == "Debian"
+  tags: ["firstboot"]
+  block:
+    - name: Check for socket-activated sshd
+      ansible.builtin.stat:
+        path: /usr/lib/systemd/system/ssh.socket
+      register: security_firstboot_ssh_socket
+
+    - name: Disable ssh.socket
+      ansible.builtin.systemd:
+        name: ssh.socket
+        enabled: false
+      when: security_firstboot_ssh_socket.stat.exists
+
+    - name: Remove socket-activation drop-ins
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /etc/systemd/system/ssh.service.d/00-socket.conf
+        - /etc/systemd/system/ssh.socket.d/addresses.conf
+
+    - name: Enable ssh.service
+      ansible.builtin.systemd:
+        name: ssh.service
+        enabled: true
+        daemon_reload: true
 
 - name: Configure firewall & fail2ban (Debian/Ubuntu)
   ansible.builtin.include_tasks: firewall_icmp_ubuntu.yml

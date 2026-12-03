@@ -95,6 +95,11 @@
   when: pulsys_enabled
   tags: ['pulsys']
 
+- name: Download the GitHub key lists for pulsys
+  ansible.builtin.include_tasks: github_keys.yml
+  when: pulsys_enabled
+  tags: ['pulsys']
+
 - name: Install pulsys authorized_keys from dynamic GitHub lists
   ansible.builtin.template:
     src: pulsys_authorized_keys.j2

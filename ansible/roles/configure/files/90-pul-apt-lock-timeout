@@ -1,0 +1,8 @@
+// Installed by the vm-builds configure role.
+//
+// On first boot cloud-init, the security first-boot installers and whatever
+// configures the host next (an admin, Ansible) can all reach for apt at once.
+// Without a timeout apt-get gives up immediately with "Could not get lock
+// /var/lib/dpkg/lock-frontend"; with it, apt-get waits for the other run to
+// finish instead.
+DPkg::Lock::Timeout "600";
