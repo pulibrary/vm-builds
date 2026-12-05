@@ -10,7 +10,7 @@ authors = [{ name = "Princeton University Library" }]
 dependencies = [
   "ansible-core==2.21.7",
   "ansible-lint==26.11.1",
-  "boto3==1.44.18",
+  "boto3==1.44.19",
   "cryptography==51.0.1",
   "google-auth==2.63.3",
   "jmespath==1.1.0",
