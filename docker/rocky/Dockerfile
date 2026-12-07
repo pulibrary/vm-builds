@@ -24,7 +24,7 @@ ARG NET_TOOLS_VERSION=2.0-0.73.20160912git.el10
 # renovate: datasource=rpm depName=ca-certificates versioning=rpm registryUrl=https://dl.rockylinux.org/pub/rocky/10/BaseOS/x86_64/os/repodata/
 ARG CA_CERTIFICATES_VERSION=2026.2.92_v9.0.319-100.3.el10_2
 # renovate: datasource=rpm depName=python3 versioning=rpm registryUrl=https://dl.rockylinux.org/pub/rocky/10/BaseOS/x86_64/os/repodata/
-ARG PYTHON3_VERSION=3.12.16-2.el10_3
+ARG PYTHON3_VERSION=3.12.16-3.el10_3
 # renovate: datasource=rpm depName=python3-pip versioning=rpm registryUrl=https://dl.rockylinux.org/pub/rocky/10/AppStream/x86_64/os/repodata/
 ARG PYTHON3_PIP_VERSION=23.3.2-11.el10_2
 # renovate: datasource=rpm depName=python3-dnf versioning=rpm registryUrl=https://dl.rockylinux.org/pub/rocky/10/BaseOS/x86_64/os/repodata/
