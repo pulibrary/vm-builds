@@ -63,7 +63,7 @@ RUN apt-get update \
        openssh-server=1:10.2p1-2ubuntu3.8 \
        net-tools=2.10-2ubuntu1 \
        ca-certificates=20261130ubuntu0.26.04.1 \
-       gnupg=2.4.8-4ubuntu3.1 \
+       gnupg=2.4.8-4ubuntu3.2 \
        python3=3.14.3-0ubuntu2 \
        python3-apt=3.1.0ubuntu1.1 \
        python3-venv=3.14.3-0ubuntu2 \
