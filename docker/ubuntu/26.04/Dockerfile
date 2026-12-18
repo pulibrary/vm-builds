@@ -59,7 +59,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
        systemd=259.9-0ubuntu0.1 \
        systemd-sysv=259.9-0ubuntu0.1 \
-       sudo=1.9.17p2-1ubuntu3.2 \
+       sudo=1.9.17p2-1ubuntu3.3 \
        openssh-server=1:10.2p1-2ubuntu3.8 \
        net-tools=2.10-2ubuntu1 \
        ca-certificates=20261130ubuntu0.26.04.1 \
