@@ -13,7 +13,7 @@ ENV TZ=UTC \
     container=docker
 
 # renovate: datasource=rpm depName=systemd versioning=rpm registryUrl=https://repo.almalinux.org/almalinux/10/BaseOS/x86_64/os/repodata/
-ARG SYSTEMD_VERSION=257-33.el10.alma.2
+ARG SYSTEMD_VERSION=257-33.el10_3.4.alma.1
 # renovate: datasource=rpm depName=sudo versioning=rpm registryUrl=https://repo.almalinux.org/almalinux/10/BaseOS/x86_64/os/repodata/
 ARG SUDO_VERSION=1.9.17-10.p2.el10_3.13
 # renovate: datasource=rpm depName=openssh-server versioning=rpm registryUrl=https://repo.almalinux.org/almalinux/10/BaseOS/x86_64/os/repodata/

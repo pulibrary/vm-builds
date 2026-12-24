@@ -14,7 +14,7 @@ ENV TZ=UTC \
     container=docker
 
 # renovate: datasource=rpm depName=systemd versioning=rpm registryUrl=https://dl.rockylinux.org/pub/rocky/10/BaseOS/x86_64/os/repodata/
-ARG SYSTEMD_VERSION=257-33.el10.rocky.0.1
+ARG SYSTEMD_VERSION=257-33.el10_3.4.rocky.0.1
 # renovate: datasource=rpm depName=sudo versioning=rpm registryUrl=https://dl.rockylinux.org/pub/rocky/10/BaseOS/x86_64/os/repodata/
 ARG SUDO_VERSION=1.9.17-10.p2.el10_3.13
 # renovate: datasource=rpm depName=openssh-server versioning=rpm registryUrl=https://dl.rockylinux.org/pub/rocky/10/BaseOS/x86_64/os/repodata/
