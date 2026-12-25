@@ -3,8 +3,8 @@
   "packages": [
     "packer@1.16.3",
     "python@latest",
-    "awscli2@2.36.31",
-    "just@1.59.0",
+    "awscli2@2.39.4",
+    "just@1.60.0",
     "git@2.56.1",
     "ansible@2.22.1",
     "qemu@11.1.2",
